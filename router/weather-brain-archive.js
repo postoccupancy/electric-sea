@@ -225,8 +225,12 @@ function createArchive(env = process.env) {
   if (!env.WEATHER_BRAIN_URL && !env.WEATHER_BRAIN_INGEST_TOKEN) return { observe() {} };
   try {
     if (!env.WEATHER_BRAIN_URL || !env.WEATHER_BRAIN_INGEST_TOKEN) throw new Error('Incomplete config');
+    const raw = env.WEATHER_BRAIN_ARCHIVE_MAX_RECORDS;
+    const configured = Number(raw);
+    const valid = raw !== undefined && /^\d+$/.test(raw) && Number.isSafeInteger(configured) && configured >= 5000 && configured <= 100000;
+    if (raw !== undefined && !valid) console.warn('[archive] invalid buffer capacity; using 5000');
     return new WeatherBrainArchive({ baseUrl: env.WEATHER_BRAIN_URL,
-      token: env.WEATHER_BRAIN_INGEST_TOKEN }).start();
+      token: env.WEATHER_BRAIN_INGEST_TOKEN, maxRecords: valid ? configured : 5000 }).start();
   } catch {
     console.warn('[archive] disabled: invalid or incomplete Weather Brain configuration');
     return { observe() {} };
