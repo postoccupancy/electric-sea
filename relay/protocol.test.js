@@ -1,0 +1,3 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {filter}=require('./protocol');
+test('public scalar only',()=>{assert.equal(filter({type:'pcm',device:'pcm/indoor-sky/audio'}),null);assert.equal(filter({type:'admin'}),null);assert.deepEqual(filter({type:'osc',device:'osc/indoor-sky/temperature',value:21,source:'private'}),{type:'osc',device:'osc/indoor-sky/temperature',value:21});});
+test('batch filters unknown channels',()=>{const m=filter({type:'sample_batch',source:'private',streams:[{name:'indoor-sky',param:'temperature',samples:[[1,2,3]]},{name:'indoor-sky',param:'audio',samples:[[1,2,3]]}]});assert.equal(m.streams.length,1);assert.equal(m.source,undefined);});
