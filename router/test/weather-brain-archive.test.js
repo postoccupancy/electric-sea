@@ -196,3 +196,12 @@ test('HTTP transport matches route, authentication and JSON contract; timeout is
   assert.deepEqual(requests[0], { path: '/ingest/signal-buckets', token: 'test-token', body });
   await assert.rejects(postBatch(new URL(`${base}/hang`), 'test-token', body, 30), /timeout/);
 });
+
+ test('archive buffer capacity is configurable and bounded', () => {
+  for (const [raw, expected] of [[undefined, 5000], ['50000', 50000], ['100000', 100000], ['0', 5000], ['100001', 5000], ['5.5', 5000], ['invalid', 5000]]) {
+    const env = { WEATHER_BRAIN_URL: 'http://localhost:8000', WEATHER_BRAIN_INGEST_TOKEN: 'test-token' };
+    if (raw !== undefined) env.WEATHER_BRAIN_ARCHIVE_MAX_RECORDS = raw;
+    const archive = createArchive(env);
+    try { assert.equal(archive.maxRecords, expected); } finally { archive.stop(); }
+  }
+});
