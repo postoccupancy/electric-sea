@@ -1,0 +1,26 @@
+name: Relay container
+on:
+  push:
+    branches: [main]
+    paths: ['relay/**','router/package*.json','.github/workflows/relay-container.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test relay/protocol.test.js
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: relay/Dockerfile
+          push: true
+          tags: ghcr.io/postoccupancy/electric-sea-relay:${{ github.sha }}
